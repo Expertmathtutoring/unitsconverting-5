@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>📏 Area & Volume Conversion Quest 🌟</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #001f3f, #0074D9);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: 2.4em;
+    margin-top: 25px;
+    color: #00d9ff;
+    text-shadow: 2px 2px 6px #000;
+  }
+
+  #game {
+    margin: 25px auto;
+    width: 90%;
+    max-width: 720px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+    position: relative;
+  }
+
+  #question {
+    font-size: 1.8em;
+    margin: 25px 0;
+    padding: 20px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  }
+
+  #options {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 10px;
+  }
+
+  .option {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    font-size: 1.3em;
+    padding: 15px 25px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .option:hover {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+  }
+
+  #feedback {
+    margin-top: 15px;
+    font-size: 1.5em;
+    min-height: 40px;
+    text-shadow: 1px 1px 3px #000;
+  }
+
+  #score {
+    margin-top: 10px;
+    font-size: 1.3em;
+    text-shadow: 1px 1px 3px #000;
+  }
+
+  #hint {
+    display: inline-block;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    border: none;
+    color: white;
+    font-size: 1em;
+    padding: 8px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  #hint:hover {
+    background: linear-gradient(135deg, #f1c40f, #e67e22);
+    transform: scale(1.05);
+  }
+
+  #hintText {
+    margin-top: 10px;
+    color: #f1c40f;
+    font-size: 1.1em;
+    text-shadow: 1px 1px 3px #000;
+  }
+
+  #restart {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    cursor: pointer;
+    width: 40px;
+    transition: transform 0.3s;
+  }
+
+  #restart:hover {
+    transform: rotate(20deg) scale(1.1);
+  }
+
+  #progressContainer {
+    width: 80%;
+    height: 15px;
+    background-color: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    margin: 15px auto;
+    overflow: hidden;
+  }
+
+  #progressBar {
+    height: 100%;
+    width: 0%;
+    background-color: #00d9ff;
+    transition: width 0.5s;
+  }
+
+  .star {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #00d9ff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: floatStars linear infinite;
+  }
+
+  @keyframes floatStars {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    50% { opacity: 0.3; }
+    100% { transform: translateY(-600px) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<h1>📏 Area & Volume Conversion Quest 🌟</h1>
+<div id="game">
+  <img id="restart" src="https://cdn-icons-png.flaticon.com/512/992/992703.png" title="Restart Game" onclick="restartGame()">
+  <div id="progressContainer"><div id="progressBar"></div></div>
+  <div id="question">Loading...</div>
+  <div id="options"></div>
+  <button id="hint" onclick="showHint()">💡 Show Hint</button>
+  <div id="hintText"></div>
+  <div id="feedback"></div>
+  <div id="score">Score: 0</div>
+</div>
+
+<script>
+const questions = [
+  // --- Area Conversions ---
+  { q: "Convert 3000 cm² to m²", a: "0.3 m²", options: ["3 m²","0.3 m²","0.03 m²","30 m²"], hint: "Divide by 10,000 to convert cm² → m²." },
+  { q: "Convert 4 m² to cm²", a: "40000 cm²", options: ["400 cm²","40000 cm²","40 cm²","4000 cm²"], hint: "Multiply by 10,000 to convert m² → cm²." },
+  { q: "Convert 250000 mm² to m²", a: "0.25 m²", options: ["25 m²","0.25 m²","2.5 m²","0.025 m²"], hint: "1 m² = 1,000,000 mm²." },
+  { q: "Convert 1.5 ha to m²", a: "15000 m²", options: ["1500 m²","15000 m²","150000 m²","150 m²"], hint: "1 ha = 10,000 m²." },
+  { q: "Convert 0.05 km² to m²", a: "50000 m²", options: ["5000 m²","50000 m²","50 m²","500000 m²"], hint: "Multiply by 1,000,000 to go km² → m²." },
+  
+  // --- Volume Conversions ---
+  { q: "Convert 2500 mL to L", a: "2.5 L", options: ["0.25 L","2.5 L","25 L","250 L"], hint: "Divide by 1000 to convert mL → L." },
+  { q: "Convert 3.5 L to mL", a: "3500 mL", options: ["350 mL","3500 mL","0.35 mL","35 mL"], hint: "Multiply by 1000 to convert L → mL." },
+  { q: "Convert 5000 cm³ to L", a: "5 L", options: ["0.5 L","5 L","50 L","0.05 L"], hint: "1 L = 1000 cm³." },
+  { q: "Convert 0.02 m³ to L", a: "20 L", options: ["200 L","20 L","0.2 L","2 L"], hint: "Multiply by 1000 to convert m³ → L." },
+  { q: "Convert 6.5 L to m³", a: "0.0065 m³", options: ["0.065 m³","0.0065 m³","0.00065 m³","0.65 m³"], hint: "Divide by 1000 to convert L → m³." }
+];
+
+const praise = [
+  "🌟 Excellent! Keep it up!",
+  "🔥 Brilliant!",
+  "🎉 You got it!",
+  "💪 Super smart!",
+  "🚀 Amazing!",
+  "✨ Fantastic!",
+  "🏆 Well done!"
+];
+
+const correctSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_3b0a9aeb0e.mp3?filename=correct-2-46134.mp3");
+const wrongSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_8c812aaf1d.mp3?filename=error-126627.mp3");
+
+let score = 0;
+let current = 0;
+
+// Floating stars
+for (let i=0; i<40; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.left = Math.random()*100 + 'vw';
+  star.style.top = Math.random()*100 + 'vh';
+  star.style.animationDuration = (5 + Math.random()*5) + 's';
+  document.body.appendChild(star);
+}
+
+function loadQuestion() {
+  if (current >= questions.length) {
+    document.getElementById("question").innerText = "🎊 Quest Completed!";
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("hintText").innerText = "";
+    document.getElementById("hint").style.display = "none";
+    document.getElementById("feedback").innerText = `Final Score: ${score} / ${questions.length}`;
+    updateProgress();
+    return;
+  }
+
+  const qObj = questions[current];
+  document.getElementById("question").innerText = qObj.q;
+  document.getElementById("hintText").innerText = "";
+  document.getElementById("hint").style.display = "inline-block";
+
+  const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  shuffled.forEach(opt => {
+    const btn = document.createElement("div");
+    btn.className = "option";
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(opt, qObj.a);
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById("feedback").innerText = "";
+  updateProgress();
+}
+
+function showHint() {
+  document.getElementById("hintText").innerText = "💡 Hint: " + questions[current].hint;
+}
+
+function checkAnswer(choice, correct) {
+  const feedback = document.getElementById("feedback");
+  if (choice === correct) {
+    score++;
+    feedback.innerText = praise[Math.floor(Math.random() * praise.length)];
+    feedback.style.color = "#2ecc71";
+    correctSound.play();
+  } else {
+    feedback.innerText = `❌ Oops! Correct answer: ${correct}`;
+    feedback.style.color = "#e74c3c";
+    wrongSound.play();
+  }
+  document.getElementById("score").innerText = `Score: ${score}`;
+  current++;
+  setTimeout(loadQuestion, 1300);
+}
+
+function restartGame() {
+  score = 0;
+  current = 0;
+  document.getElementById("score").innerText = "Score: 0";
+  document.getElementById("hint").style.display = "inline-block";
+  document.getElementById("hintText").innerText = "";
+  loadQuestion();
+}
+
+function updateProgress() {
+  const progress = (current / questions.length) * 100;
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+// Start game
+loadQuestion();
+</script>
+</body>
+</html>
